@@ -1,0 +1,27 @@
+name: Notify site to rebuild qagent-proof page
+
+# 本项目作为 private 仓库，页面由 ropehuo.github.io 聚合发布。
+# 页面文件变动时，发 repository_dispatch 触发主站重新构建。
+on:
+  push:
+    branches: [main]
+    paths:
+      - index.html
+      - styles.css
+      - .nojekyll
+      - .github/workflows/notify-site.yml
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger site rebuild
+        env:
+          SITE_TOKEN: ${{ secrets.SITE_DISPATCH_TOKEN }}
+        run: |
+          curl -sS -X POST \
+            -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer $SITE_TOKEN" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            https://api.github.com/repos/RopeHuo/ropehuo.github.io/dispatches \
+            -d '{"event_type":"qagent-proof-update"}'
