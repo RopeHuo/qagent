@@ -1,0 +1,17 @@
+app:
+  name: demo-app
+  baseUrl: http://127.0.0.1:4173
+  healthcheck: /
+
+budget:
+  maxMinutes: 10
+  maxUsd: 1
+
+quality:
+  criticalJourneys:
+    - home-projects
+    - home-blog
+    - resume
+  exploratory:
+    enabled: true
+    maxMinutes: 5

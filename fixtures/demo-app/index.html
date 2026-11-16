@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>QAgent Proof · Demo App</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="#/">Rope Lab</a>
+      <button class="menu-toggle" data-testid="menu-toggle" aria-label="Open menu">Menu</button>
+      <nav class="nav" data-testid="mobile-menu">
+        <a href="#/projects" data-testid="nav-projects">Projects</a>
+        <a href="#/blog" data-testid="nav-blog">Blog</a>
+        <a href="#/resume" data-testid="nav-resume">Resume</a>
+        <button class="theme-toggle" data-testid="theme-toggle" aria-label="Toggle theme">Theme</button>
+      </nav>
+    </header>
+    <main id="app"></main>
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

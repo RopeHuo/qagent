@@ -1,0 +1,78 @@
+# QAgent Proof
+
+**AI 代码和 AI 产品的验收层。**
+Don't review AI code. Make it prove it works.
+
+QAgent Proof 不是测试生成器，而是一个 **Release QA Owner**：给定一个 release candidate，它独立完成风险分析、回归计划、执行、探索、缺陷复现、质量报告和发布建议。
+
+> 状态：v0 spike。当前目标不是做完整产品，而是验证“一个 release 的质量负责人”能否成立。
+
+## 它不是什么
+
+- 不是又一个 AI code review bot
+- 不是只生成 Playwright 用例的工具
+- 不是自动合并、自动发布的机器人
+- 不是替代 ESLint / tsc / Semgrep / Trivy 的静态检查器
+
+## 它要做什么
+
+1. 读懂本次 release 的变更和需求
+2. 从 Quality Graph 中找出受影响的用户旅程和风险区域
+3. 制定风险驱动的回归计划
+4. 执行 UI / API / 探索式测试
+5. 复现、定位、分级缺陷
+6. 输出一份能直接开 release meeting 的质量报告
+7. 给出 `SHIP / SHIP WITH RISK / BLOCK / NEEDS HUMAN`
+
+**无证据不结论，未验证不等于通过。**
+
+## 文档
+
+- [v0 岗位定义](docs/v0-job-definition.md)
+- [质量报告规范](docs/quality-report-spec.md)
+- [1 周 Spike 计划](docs/spike-plan.md)
+
+## 仓库结构
+
+```text
+docs/              设计文档
+src/               qproof CLI 与 spike 实现
+fixtures/          自包含的测试应用
+spike/             spike 计划与运行产物
+```
+
+## 开发
+
+```bash
+nvm use 22
+pnpm install
+pnpm typecheck
+pnpm qproof --help
+```
+
+跑 demo spike：
+
+```bash
+# 终端 1
+pnpm demo
+
+# 终端 2
+pnpm spike
+```
+
+产物：
+
+```text
+spike/runs/demo/
+  plan.json
+  results.json
+  quality-report.md
+  quality-report.json
+  evidence/
+```
+
+当前 spike 结果：6 条测试，3 个种子 bug 全部检出，报告结论 `BLOCK`。详见 [spike findings](spike/spike-findings.md)。
+
+## License
+
+Apache-2.0

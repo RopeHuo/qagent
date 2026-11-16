@@ -1,0 +1,159 @@
+{
+  "version": "0.1",
+  "release": {
+    "name": "demo-app-1.0.0",
+    "baseUrl": "http://127.0.0.1:4173",
+    "journeys": [
+      "home-projects",
+      "home-blog",
+      "theme",
+      "mobile-nav",
+      "resume",
+      "projects-filter"
+    ]
+  },
+  "qualityGraph": {
+    "journeys": [
+      {
+        "id": "home-projects",
+        "name": "首页 → 项目列表 → 项目详情",
+        "criticality": "P0",
+        "routes": ["/", "/projects", "/projects/qa-agent"]
+      },
+      {
+        "id": "home-blog",
+        "name": "首页 → 博客列表 → 文章详情",
+        "criticality": "P1",
+        "routes": ["/", "/blog", "/blog/qa-agent"]
+      },
+      {
+        "id": "theme",
+        "name": "主题切换并持久化",
+        "criticality": "P2",
+        "routes": ["/"]
+      },
+      {
+        "id": "mobile-nav",
+        "name": "移动端导航打开与关闭",
+        "criticality": "P2",
+        "routes": ["/"]
+      },
+      {
+        "id": "resume",
+        "name": "简历页加载",
+        "criticality": "P1",
+        "routes": ["/", "/resume"]
+      },
+      {
+        "id": "projects-filter",
+        "name": "项目筛选与重置",
+        "criticality": "P1",
+        "routes": ["/projects"]
+      }
+    ],
+    "risks": [
+      {
+        "area": "项目详情路由",
+        "score": 0.9,
+        "reasons": ["核心旅程", "新路由", "历史高频改动"]
+      },
+      {
+        "area": "项目筛选状态",
+        "score": 0.6,
+        "reasons": ["交互状态", "容易漏掉重置"]
+      },
+      {
+        "area": "移动端导航",
+        "score": 0.5,
+        "reasons": ["响应式", "覆盖层交互"]
+      },
+      {
+        "area": "主题持久化",
+        "score": 0.3,
+        "reasons": ["localStorage", "刷新后状态"]
+      }
+    ]
+  },
+  "tests": [
+    {
+      "id": "T-001",
+      "journey": "home-projects",
+      "priority": "P0",
+      "contract": "首页进入项目列表，再进入 QA Agent 项目详情，能看到项目标题",
+      "steps": [
+        { "action": "goto", "path": "/" },
+        { "action": "click", "target": { "testId": "home-projects" } },
+        { "action": "expectText", "text": "Projects" },
+        { "action": "click", "target": { "testId": "project-link-qa-agent" } },
+        { "action": "expectUrl", "contains": "#/projects/qa-agent" },
+        { "action": "wait", "ms": 200 },
+        { "action": "expectText", "text": "QA Agent · 全平台通用测试智能体" }
+      ]
+    },
+    {
+      "id": "T-002",
+      "journey": "home-blog",
+      "priority": "P1",
+      "contract": "首页进入博客列表，再进入文章详情，能看到文章标题",
+      "steps": [
+        { "action": "goto", "path": "/" },
+        { "action": "click", "target": { "testId": "home-blog" } },
+        { "action": "expectText", "text": "Blog" },
+        { "action": "click", "target": { "testId": "post-link-qa-agent" } },
+        { "action": "expectText", "text": "QA Agent Skill + MCP" }
+      ]
+    },
+    {
+      "id": "T-003",
+      "journey": "theme",
+      "priority": "P2",
+      "contract": "切换暗色主题后刷新页面，主题仍然保持",
+      "steps": [
+        { "action": "goto", "path": "/" },
+        { "action": "click", "target": { "testId": "theme-toggle" } },
+        { "action": "expectEval", "expression": "document.documentElement.dataset.theme === 'dark'" },
+        { "action": "reload" },
+        { "action": "expectEval", "expression": "document.documentElement.dataset.theme === 'dark'" }
+      ]
+    },
+    {
+      "id": "T-004",
+      "journey": "mobile-nav",
+      "priority": "P2",
+      "contract": "移动端打开菜单后，点击导航链接，菜单应关闭",
+      "steps": [
+        { "action": "setViewport", "width": 390, "height": 844 },
+        { "action": "goto", "path": "/" },
+        { "action": "click", "target": { "testId": "menu-toggle" } },
+        { "action": "expectVisible", "target": { "testId": "mobile-menu" } },
+        { "action": "click", "target": { "testId": "nav-projects" } },
+        { "action": "expectHidden", "target": { "testId": "mobile-menu" } }
+      ]
+    },
+    {
+      "id": "T-005",
+      "journey": "resume",
+      "priority": "P1",
+      "contract": "点击 Resume 能看到简历页",
+      "steps": [
+        { "action": "goto", "path": "/" },
+        { "action": "click", "target": { "testId": "nav-resume" } },
+        { "action": "expectText", "text": "RopeHuo" }
+      ]
+    },
+    {
+      "id": "T-006",
+      "journey": "projects-filter",
+      "priority": "P1",
+      "contract": "项目筛选到 AI 后，点击 Reset 应恢复全部项目",
+      "steps": [
+        { "action": "goto", "path": "/#/projects" },
+        { "action": "click", "target": { "testId": "filter-ai" } },
+        { "action": "expectVisible", "target": { "testId": "project-card-qa-agent" } },
+        { "action": "expectHidden", "target": { "testId": "project-card-demo-brand" } },
+        { "action": "click", "target": { "testId": "filter-reset" } },
+        { "action": "expectVisible", "target": { "testId": "project-card-demo-brand" } }
+      ]
+    }
+  ]
+}
