@@ -9,6 +9,12 @@ QAgent Proof 不是测试生成器，而是一个 **Release QA Owner**：给定�
 >
 > 对外介绍页：<https://ropehuo.github.io/qagent-proof/>
 
+## 介绍页
+
+`index.html` + `styles.css` 是独立静态页面，由主站聚合成 <https://ropehuo.github.io/qagent-proof/>。
+
+页面使用 **RopeHuo / Strand v1.0** 设计系统（暖纸 + 信号橙 + 绳结线稿）。Tokens vendored from `../brand/tokens.css`，改 token 时同步主站与品牌规范，并更新版本号。页面默认跟随系统主题，也会读取主站的 `ropehuo-theme` localStorage。
+
 ## 它不是什么
 
 - 不是又一个 AI code review bot
