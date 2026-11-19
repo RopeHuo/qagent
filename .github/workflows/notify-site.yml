@@ -1,4 +1,4 @@
-name: Notify site to rebuild qagent-proof page
+name: Notify site to rebuild qagent page
 
 # 本项目作为 private 仓库，页面由 ropehuo.github.io 聚合发布。
 # 页面文件变动时，发 repository_dispatch 触发主站重新构建。
@@ -24,4 +24,4 @@ jobs:
             -H "Authorization: Bearer $SITE_TOKEN" \
             -H "X-GitHub-Api-Version: 2022-11-28" \
             https://api.github.com/repos/RopeHuo/ropehuo.github.io/dispatches \
-            -d '{"event_type":"qagent-proof-update"}'
+            -d '{"event_type":"qagent-update"}'

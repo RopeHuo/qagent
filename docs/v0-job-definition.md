@@ -1,12 +1,12 @@
-# QAgent Proof v0：Release QA Owner
+# QAgent v0：Release QA Owner
 
 ## 1. 一句话
 
-QAgent Proof v0 是一个只负责一个 release 的 AI QA 工程师：它独立制定回归计划、执行、探索、复现缺陷、出质量报告，并对“能不能发”给出有证据的建议。
+QAgent v0 是一个只负责一个 release 的 AI QA 工程师：它独立制定回归计划、执行、探索、复现缺陷、出质量报告，并对“能不能发”给出有证据的建议。
 
-- 产品名：QAgent Proof
+- 产品名：QAgent
 - 岗位名：Release QA Owner
-- CLI：`qproof`
+- CLI：`qagent`
 
 ## 2. 岗位定义
 

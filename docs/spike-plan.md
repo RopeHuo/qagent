@@ -1,4 +1,4 @@
-# QAgent Proof：1 周 Spike 计划
+# QAgent：1 周 Spike 计划
 
 ## 1. 目标
 

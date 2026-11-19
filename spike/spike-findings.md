@@ -79,7 +79,7 @@ demo server 需要手动 `pnpm demo`。真实 release 必须有 healthcheck、�
 
 ## 5. 下一步
 
-- 给 `qproof` 加 `plan` 命令：输入 release scope + graph，输出结构化测试计划。
+- 给 `qagent` 加 `plan` 命令：输入 release scope + graph，输出结构化测试计划。
 - 给 runner 加 `waitForRoute` / `waitForStableDom`，替代手写 `wait`。
 - 给 report 加 triage 结果和置信度理由。
 - 用个人网站跑一遍真实旅程（只读，不改业务代码）。

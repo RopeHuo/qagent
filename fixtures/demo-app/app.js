@@ -63,7 +63,7 @@ function projectCard(project) {
 function renderHome() {
   app.innerHTML = `
     <section class="hero">
-      <p class="eyebrow">QAgent Proof / spike fixture</p>
+      <p class="eyebrow">QAgent / spike fixture</p>
       <h1>一个用来验证 release QA 流程的小应用。</h1>
       <p>它故意埋了三个 bug：项目详情路由、筛选重置、移动端菜单。</p>
       <div class="actions">
@@ -154,7 +154,7 @@ function renderPost(slug) {
       <p class="eyebrow">Blog / ${post.slug}</p>
       <h1>${post.title}</h1>
       <p>${post.summary}</p>
-      <p>这里是文章正文。QAgent Proof 用它来验证页面导航和内容加载。</p>
+      <p>这里是文章正文。QAgent 用它来验证页面导航和内容加载。</p>
     </article>
   `
 }

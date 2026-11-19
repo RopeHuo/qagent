@@ -1,5 +1,5 @@
 {
-  "name": "qagent-proof",
+  "name": "@ropehuo/qagent",
   "version": "0.0.1",
   "private": true,
   "type": "module",
@@ -7,7 +7,7 @@
     "node": ">=22"
   },
   "scripts": {
-    "qproof": "tsx src/cli.ts",
+    "qagent": "tsx src/cli.ts",
     "typecheck": "tsc --noEmit",
     "demo": "node scripts/serve-demo.mjs",
     "spike": "tsx src/cli.ts run --plan spike/plans/demo-plan.json --out spike/runs/demo; tsx src/cli.ts report --run spike/runs/demo"

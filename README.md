@@ -1,17 +1,17 @@
-# QAgent Proof
+# QAgent
 
 **AI 代码和 AI 产品的验收层。**
 Don't review AI code. Make it prove it works.
 
-QAgent Proof 不是测试生成器，而是一个 **Release QA Owner**：给定一个 release candidate，它独立完成风险分析、回归计划、执行、探索、缺陷复现、质量报告和发布建议。
+QAgent 不是测试生成器，而是一个 **Release QA Owner**：给定一个 release candidate，它独立完成风险分析、回归计划、执行、探索、缺陷复现、质量报告和发布建议。
 
 > 状态：v0 spike。当前仓库初期保持私有，v0 稳定后会转为公开；当前目标不是做完整产品，而是验证“一个 release 的质量负责人”能否成立。
 >
-> 对外介绍页：<https://ropehuo.github.io/qagent-proof/>
+> 对外介绍页：<https://ropehuo.github.io/qagent/>
 
 ## 介绍页
 
-`index.html` + `styles.css` 是独立静态页面，由主站聚合成 <https://ropehuo.github.io/qagent-proof/>。
+`index.html` + `styles.css` 是独立静态页面，由主站聚合成 <https://ropehuo.github.io/qagent/>。
 
 页面使用 **RopeHuo / Strand v1.0** 设计系统（暖纸 + 信号橙 + 绳结线稿）。Tokens vendored from `../brand/tokens.css`，改 token 时同步主站与品牌规范，并更新版本号。页面默认跟随系统主题，也会读取主站的 `ropehuo-theme` localStorage。
 
@@ -44,7 +44,7 @@ QAgent Proof 不是测试生成器，而是一个 **Release QA Owner**：给定�
 
 ```text
 docs/              设计文档
-src/               qproof CLI 与 spike 实现
+src/               qagent CLI 与 spike 实现
 fixtures/          自包含的测试应用
 spike/             spike 计划与运行产物
 ```
@@ -55,7 +55,7 @@ spike/             spike 计划与运行产物
 nvm use 22
 pnpm install
 pnpm typecheck
-pnpm qproof --help
+pnpm qagent --help
 ```
 
 跑 demo spike：

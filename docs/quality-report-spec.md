@@ -1,6 +1,6 @@
 # 质量报告规范 v0.1
 
-质量报告是 QAgent Proof 的核心交付物。它不是测试日志，而是能直接驱动 release meeting 的质量结论。
+质量报告是 QAgent 的核心交付物。它不是测试日志，而是能直接驱动 release meeting 的质量结论。
 
 ## 1. 必填章节
 

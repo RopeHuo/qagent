@@ -6,8 +6,8 @@ import { runPlan } from './runner'
 const program = new Command()
 
 program
-  .name('qproof')
-  .description('QAgent Proof — a release QA owner')
+  .name('qagent')
+  .description('QAgent — a release QA owner')
   .version('0.0.1')
 
 program
@@ -18,7 +18,7 @@ program
   .action(async (options: { plan: string; out: string }) => {
     const result = await runPlan(options.plan, options.out)
     const failed = result.tests.filter((test) => test.status === 'fail').length
-    console.log(`qproof: ${result.tests.length} tests, ${failed} failed`)
+    console.log(`qagent: ${result.tests.length} tests, ${failed} failed`)
     console.log(`results: ${options.out}/results.json`)
     if (failed > 0) process.exitCode = 1
   })
