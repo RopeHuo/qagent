@@ -391,6 +391,34 @@ h2 {
   color: var(--c-dim);
 }
 
+.install {
+  margin: 0 0 32px;
+  padding: 18px 20px;
+  border: 1px solid var(--c-line);
+  background: var(--c-panel);
+}
+
+.install .label {
+  margin-bottom: 10px;
+}
+
+.install-cmd {
+  margin: 0 0 12px;
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--c-ink);
+}
+
+.install-cmd code {
+  font: inherit;
+}
+
+.install-note {
+  margin: 0;
+}
+
 /* ---------- hero ---------- */
 
 .hero {

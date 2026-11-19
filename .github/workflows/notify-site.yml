@@ -9,6 +9,11 @@ on:
       - index.html
       - styles.css
       - .nojekyll
+      - install.sh
+      - package.json
+      - pnpm-lock.yaml
+      - 'src/**'
+      - 'scripts/**'
       - .github/workflows/notify-site.yml
 
 jobs:

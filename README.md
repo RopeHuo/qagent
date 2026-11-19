@@ -34,6 +34,20 @@ QAgent 不是测试生成器，而是一个 **Release QA Owner**：给定一个 
 
 **无证据不结论，未验证不等于通过。**
 
+## 安装
+
+```bash
+curl -fsSL https://ropehuo.github.io/qagent/install.sh | sh
+```
+
+需要 Node.js 22+ 和本机 Chrome。默认安装到 `~/.local/share/qagent`，并链接到 `~/.local/bin/qagent`；可用 `QAGENT_HOME` / `QAGENT_BIN_DIR` 覆盖。
+
+安装脚本会下载单文件 bundle（`dist/install/` 产物）、校验 SHA256 后落盘，不执行 npm install。从源码生成该 bundle：
+
+```bash
+pnpm build:bundle
+```
+
 ## 文档
 
 - [v0 岗位定义](docs/v0-job-definition.md)
@@ -45,6 +59,7 @@ QAgent 不是测试生成器，而是一个 **Release QA Owner**：给定一个 
 ```text
 docs/              设计文档
 src/               qagent CLI 与 spike 实现
+scripts/           构建脚本（bundle 打包）
 fixtures/          自包含的测试应用
 spike/             spike 计划与运行产物
 ```

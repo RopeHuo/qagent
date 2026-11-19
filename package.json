@@ -8,6 +8,7 @@
   },
   "scripts": {
     "qagent": "tsx src/cli.ts",
+    "build:bundle": "node scripts/build-bundle.mjs",
     "typecheck": "tsc --noEmit",
     "demo": "node scripts/serve-demo.mjs",
     "spike": "tsx src/cli.ts run --plan spike/plans/demo-plan.json --out spike/runs/demo; tsx src/cli.ts report --run spike/runs/demo"
@@ -19,6 +20,7 @@
   },
   "devDependencies": {
     "@types/node": "^26.6.6",
+    "esbuild": "^0.28.2",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2"
   }
