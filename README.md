@@ -1,9 +1,9 @@
 # QAgent
 
-**AI 代码和 AI 产品的验收层。**
+**AI QA 工程师。目标：完全取代 QA 工程师。**
 Don't review AI code. Make it prove it works.
 
-QAgent 不是测试生成器，而是一个 **Release QA Owner**：给定一个 release candidate，它独立完成风险分析、回归计划、执行、探索、缺陷复现、质量报告和发布建议。
+QAgent 不是测试生成器，也不是 AI code review 工具，而是一个 **Release QA Owner**：给定一个 release candidate，它独立完成风险分析、回归计划、执行、探索、缺陷复现、质量报告和发布建议。
 
 > 状态：v0 spike。当前仓库初期保持私有，v0 稳定后会转为公开；当前目标不是做完整产品，而是验证“一个 release 的质量负责人”能否成立。
 >
