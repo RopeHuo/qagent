@@ -1,9 +1,9 @@
 #!/bin/sh
-# QAgent installer
+# QAgent installer (macOS)
 #
 #   curl -fsSL https://ropehuo.github.io/qagent/install.sh | sh
 #
-# 可用环境变量：
+# 目前仅支持 macOS。可用环境变量：
 #   QAGENT_BASE_URL  下载地址，默认 https://ropehuo.github.io/qagent/download
 #   QAGENT_HOME      安装目录，默认 ~/.local/share/qagent
 #   QAGENT_BIN_DIR   可执行文件目录，默认 ~/.local/bin
@@ -19,18 +19,15 @@ fail() {
   exit 1
 }
 
+[ "$(uname -s)" = "Darwin" ] || fail "目前仅支持 macOS（检测到 $(uname -s)）"
+
 command -v node >/dev/null 2>&1 || fail "需要 Node.js 22 或更高版本（找不到 node）"
 node -e 'process.exit(Number(process.versions.node.split(".")[0]) >= 22 ? 0 : 1)' ||
   fail "需要 Node.js 22 或更高版本（当前 $(node -v)）"
 
 fetch() {
-  if command -v curl >/dev/null 2>&1; then
-    curl -fsSL "$1" -o "$2"
-  elif command -v wget >/dev/null 2>&1; then
-    wget -q "$1" -O "$2"
-  else
-    fail "需要 curl 或 wget"
-  fi
+  command -v curl >/dev/null 2>&1 || fail "需要 curl"
+  curl -fsSL "$1" -o "$2"
 }
 
 TMP="$(mktemp -d)"
@@ -44,13 +41,8 @@ fetch "$BASE_URL/browsers.json" "$TMP/browsers.json"
 fetch "$BASE_URL/package.json" "$TMP/package.json"
 fetch "$BASE_URL/SHA256SUMS" "$TMP/SHA256SUMS"
 
-if command -v sha256sum >/dev/null 2>&1; then
-  (cd "$TMP" && sha256sum -c SHA256SUMS >/dev/null 2>&1) || fail "下载内容校验失败"
-elif command -v shasum >/dev/null 2>&1; then
-  (cd "$TMP" && shasum -a 256 -c SHA256SUMS >/dev/null 2>&1) || fail "下载内容校验失败"
-else
-  fail "需要 sha256sum 或 shasum 校验下载内容"
-fi
+# macOS 自带 shasum；SHA256SUMS 由 build-bundle 生成
+(cd "$TMP" && shasum -a 256 -c SHA256SUMS >/dev/null 2>&1) || fail "下载内容校验失败"
 
 mkdir -p "$INSTALL_DIR/lib" "$BIN_DIR"
 cp "$TMP/lib/qagent.cjs" "$INSTALL_DIR/lib/qagent.cjs"

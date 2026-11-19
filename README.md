@@ -40,7 +40,7 @@ QAgent 不是测试生成器，而是一个 **Release QA Owner**：给定一个 
 curl -fsSL https://ropehuo.github.io/qagent/install.sh | sh
 ```
 
-需要 Node.js 22+ 和本机 Chrome。默认安装到 `~/.local/share/qagent`，并链接到 `~/.local/bin/qagent`；可用 `QAGENT_HOME` / `QAGENT_BIN_DIR` 覆盖。
+需要 macOS、Node.js 22+ 和本机 Chrome。默认安装到 `~/.local/share/qagent`，并链接到 `~/.local/bin/qagent`；可用 `QAGENT_HOME` / `QAGENT_BIN_DIR` 覆盖。
 
 安装脚本会下载单文件 bundle（`dist/install/` 产物）、校验 SHA256 后落盘，不执行 npm install。从源码生成该 bundle：
 
