@@ -32,7 +32,23 @@ program
     console.log(`report: ${reportPath}`)
   })
 
-program.parseAsync(process.argv).catch((error: unknown) => {
+async function main(): Promise<void> {
+  // 无参数 = 打开 TUI。TUI 依赖 Bun 的原生 FFI，Node 下退化为提示。
+  if (process.argv.length === 2) {
+    if (typeof (process.versions as { bun?: string }).bun === 'string') {
+      const { runTui } = await import('./tui/app')
+      await runTui(process.cwd())
+      return
+    }
+    console.log('QAgent TUI 需要 Bun 运行时；子命令用法见 qagent --help')
+    process.exitCode = 1
+    return
+  }
+
+  await program.parseAsync(process.argv)
+}
+
+main().catch((error: unknown) => {
   console.error(error)
   process.exit(1)
 })
