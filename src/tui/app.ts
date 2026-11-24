@@ -1,8 +1,9 @@
 import { BoxRenderable, TextRenderable, createCliRenderer } from '@opentui/core'
-import { readdir, readFile, stat } from 'node:fs/promises'
+import { readdir, readFile } from 'node:fs/promises'
 import path from 'node:path'
-import { generateReport } from '../report'
-import { runPlan } from '../runner'
+import { loadPlan } from '../plan'
+import { defaultRunDir, runRelease } from '../run-release'
+import type { QualityReport } from '../types'
 
 interface PlanItem {
   file: string
@@ -13,8 +14,9 @@ interface PlanItem {
 }
 
 interface RunItem {
-  dir: string
   name: string
+  release: string
+  startedAt: string
   recommendation: string
   passed: number
   failed: number
@@ -24,68 +26,50 @@ const INK = '#f2ece2'
 const MUTED = '#a79d8f'
 const DIM = '#746b5e'
 
-async function safeReaddir(dir: string): Promise<string[]> {
-  try {
-    return await readdir(dir)
-  } catch {
-    return []
-  }
-}
-
 async function loadPlans(root: string): Promise<PlanItem[]> {
-  const dirs = [path.join(root, '.qagent', 'plans'), path.join(root, 'spike', 'plans')]
+  const dir = path.join(root, '.qagent', 'plans')
   const items: PlanItem[] = []
-  for (const dir of dirs) {
-    for (const file of await safeReaddir(dir)) {
-      if (!file.endsWith('.json')) continue
-      try {
-        const full = path.join(dir, file)
-        const plan = JSON.parse(await readFile(full, 'utf8')) as {
-          release?: { name?: string; baseUrl?: string }
-          tests?: unknown[]
-          qualityGraph?: { journeys?: unknown[] }
-        }
-        items.push({
-          file: full,
-          release: plan.release?.name ?? file,
-          baseUrl: plan.release?.baseUrl ?? '',
-          tests: plan.tests?.length ?? 0,
-          journeys: plan.qualityGraph?.journeys?.length ?? 0,
-        })
-      } catch {
-        // 跳过无法解析的计划
-      }
+  for (const file of await readdir(dir).catch(() => [])) {
+    if (!file.endsWith('.json')) continue
+    try {
+      const full = path.join(dir, file)
+      const plan = await loadPlan(full)
+      items.push({
+        file: full,
+        release: plan.release.name,
+        baseUrl: plan.release.baseUrl,
+        tests: plan.tests.length,
+        journeys: plan.qualityGraph.journeys.length,
+      })
+    } catch {
+      // 跳过无法解析的计划
     }
   }
   return items.sort((a, b) => a.release.localeCompare(b.release))
 }
 
 async function loadRuns(root: string): Promise<RunItem[]> {
-  const dirs = [path.join(root, '.qagent', 'runs'), path.join(root, 'spike', 'runs')]
+  const dir = path.join(root, '.qagent', 'runs')
   const items: RunItem[] = []
-  for (const dir of dirs) {
-    for (const entry of await safeReaddir(dir)) {
-      const reportFile = path.join(dir, entry, 'quality-report.json')
-      try {
-        await stat(reportFile)
-        const report = JSON.parse(await readFile(reportFile, 'utf8')) as {
-          recommendation?: string
-          results?: Array<{ status?: string }>
-        }
-        const results = report.results ?? []
-        items.push({
-          dir: path.join(dir, entry),
-          name: entry,
-          recommendation: (report.recommendation ?? 'unknown').toUpperCase(),
-          passed: results.filter((r) => r.status === 'pass').length,
-          failed: results.filter((r) => r.status === 'fail').length,
-        })
-      } catch {
-        // 没有报告的运行目录跳过
-      }
+  for (const entry of await readdir(dir).catch(() => [])) {
+    try {
+      const report = JSON.parse(
+        await readFile(path.join(dir, entry, 'quality-report.json'), 'utf8'),
+      ) as QualityReport
+      const results = report.results ?? []
+      items.push({
+        name: entry,
+        release: report.release?.name ?? entry,
+        startedAt: report.release?.startedAt ?? entry,
+        recommendation: (report.recommendation ?? 'unknown').toUpperCase(),
+        passed: results.filter((result) => result.status === 'pass').length,
+        failed: results.filter((result) => result.status === 'fail').length,
+      })
+    } catch {
+      // 没有报告的运行目录跳过
     }
   }
-  return items.sort((a, b) => b.name.localeCompare(a.name))
+  return items.sort((a, b) => b.startedAt.localeCompare(a.startedAt) || b.name.localeCompare(a.name))
 }
 
 function formatPlan(plan: PlanItem, index: number, selected: boolean): string {
@@ -95,7 +79,7 @@ function formatPlan(plan: PlanItem, index: number, selected: boolean): string {
 }
 
 export async function runTui(root: string): Promise<void> {
-  let plans = await loadPlans(root)
+  const plans = await loadPlans(root)
   let runs = await loadRuns(root)
   let selected = 0
   let status = plans.length === 0 ? '没有找到计划：在 .qagent/plans/ 放一份 plan JSON' : ''
@@ -171,14 +155,14 @@ export async function runTui(root: string): Promise<void> {
       return
     }
 
-    const latest = runs.find((run) => run.name.startsWith(plan.release)) ?? runs[0]
+    const latest = runs.find((run) => run.release === plan.release)
     const lines: string[] = []
     lines.push(` ${plan.release}`)
     lines.push(` ${plan.baseUrl}`)
     lines.push('')
     lines.push(` 旅程      ${plan.journeys}`)
     lines.push(` 测试      ${plan.tests}`)
-    lines.push(` 计划      ${plan.file.replace(root + '/', '')}`)
+    lines.push(` 计划      ${path.relative(root, plan.file)}`)
     lines.push('')
     if (latest) {
       lines.push(` 最近运行  ${latest.name}`)
@@ -203,43 +187,43 @@ export async function runTui(root: string): Promise<void> {
     busy = true
     elapsed = 0
     status = `运行中… ${plan.release}`
+    footer.content = '  运行中…   请稍候'
     paint()
     ticker = setInterval(() => {
       elapsed += 1
-      const plan2 = plans[selected]
-      if (!plan2) return
-      detail.content = ` ${plan2.release}\n\n 运行中… ${elapsed}s\n\n 正在执行 ${plan2.tests} 条测试`
+      detail.content = ` ${plan.release}\n\n 运行中… ${elapsed}s\n\n 正在执行 ${plan.tests} 条测试`
     }, 1000)
 
-    const stamp = new Date().toISOString().replace(/[:.]/g, '-')
-    const outDir = path.join(root, '.qagent', 'runs', stamp)
     try {
-      const result = await runPlan(plan.file, outDir)
-      await generateReport(outDir)
+      const { run, paths } = await runRelease(plan.file, defaultRunDir(root))
       runs = await loadRuns(root)
-      const failed = result.tests.filter((test) => test.status === 'fail').length
-      status = `完成：${result.tests.length} 条，失败 ${failed} 条`
+      const failed = run.tests.filter((test) => test.status === 'fail').length
+      status = `完成：${run.tests.length} 条，失败 ${failed} 条 · ${path.relative(root, paths.markdown)}`
     } catch (error) {
       status = `运行失败：${error instanceof Error ? error.message : String(error)}`
     } finally {
       if (ticker) clearInterval(ticker)
       busy = false
+      footer.content = '  ↑/↓ 选择    r 运行    q 退出'
       paint()
     }
   }
 
   renderer.keyInput.on('keypress', (key) => {
     if (key.name === 'q' || key.name === 'escape') {
+      if (busy) return
       renderer.destroy()
       process.exit(0)
     }
     if (busy) return
     if (key.name === 'up' || key.name === 'k') {
       selected = Math.max(0, selected - 1)
+      status = ''
       paint()
     }
     if (key.name === 'down' || key.name === 'j') {
       selected = Math.min(plans.length - 1, selected + 1)
+      status = ''
       paint()
     }
     if (key.name === 'r') {

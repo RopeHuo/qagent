@@ -109,5 +109,5 @@
 - `docs/v0-job-definition.md`
 - `docs/quality-report-spec.md`
 - `docs/spike-plan.md`
-- `spike/` 下的运行产物和 `spike-findings.md`
-- 一份可复现的质量报告
+- `.qagent/runs/` 下的运行产物和 `spike/spike-findings.md`
+- 一份可复现的质量报告（md / html / json）

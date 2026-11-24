@@ -16,7 +16,7 @@
 | LLM 成本 | $0（当前计划为手写） |
 | 证据 | 截图、trace、console、page.txt |
 
-报告：`spike/runs/demo/quality-report.md`
+报告：`.qagent/runs/demo/quality-report.md`
 
 ## 2. 已经验证的事
 
@@ -54,6 +54,8 @@
 - flaky
 
 **结论**：这是 v0 必须补的一层。否则误报会迅速摧毁信任。
+
+> 2026-11 更新：runner 已区分断言失败与动作失败；环境/测试问题不再直接计为产品 bug，也不再直接 BLOCK。
 
 ### 3.4 计划还是手写的
 

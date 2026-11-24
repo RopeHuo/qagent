@@ -23,8 +23,9 @@ createServer(async (request, response) => {
     const url = new URL(request.url ?? '/', `http://${request.headers.host ?? 'localhost'}`)
     const pathname = url.pathname === '/' ? '/index.html' : decodeURIComponent(url.pathname)
     const filePath = path.join(root, pathname)
+    const relative = path.relative(root, filePath)
 
-    if (!filePath.startsWith(root)) {
+    if (relative.startsWith('..') || path.isAbsolute(relative)) {
       response.writeHead(403)
       response.end('forbidden')
       return

@@ -22,6 +22,9 @@
 ## Execution
 每条旅程/用例的结果、证据链接
 
+## Warnings
+通过但存在 console error / 未解释日志的用例，必须显式列出，不能静默放过
+
 ## Defects
 复现步骤、预期/实际、严重级别、证据、疑似区域
 
@@ -46,7 +49,9 @@ trace、截图、日志、HTTP 响应、repro 命令
 
 ## 2. 缺陷分级
 
-| 级别 | 定义 | 发布影响 |
+`priority` 决定发布紧急度；`severity` 由失败类型和证据决定，用于复盘。v0.1 的 severity 规则见蓝图 J-4。
+
+| 优先级 | 定义 | 发布影响 |
 |---|---|---|
 | P0 | 核心旅程中断、数据丢失、支付/安全问题 | 必须 block |
 | P1 | 主要功能不可用、无绕过方案 | 默认 block，除非明确接受风险 |
@@ -84,18 +89,15 @@ trace、截图、日志、HTTP 响应、repro 命令
 
 ```json
 {
-  "schemaVersion": "0.1",
+  "schemaVersion": "0.2",
   "release": {
-    "repo": "owner/repo",
-    "base": "main",
-    "head": "release/1.2.0",
-    "environment": "https://staging.example.com",
+    "name": "release/1.2.0",
+    "baseUrl": "https://staging.example.com",
     "startedAt": "2026-11-16T10:00:00Z",
-    "durationMs": 1800000,
-    "costUsd": 3.2
+    "durationMs": 1800000
   },
   "scope": {
-    "changes": ["src/pages/Checkout.tsx", "src/api/order.ts"],
+    "tests": 1,
     "journeys": ["checkout"]
   },
   "riskMap": [
@@ -122,10 +124,12 @@ trace、截图、日志、HTTP 响应、repro 命令
       "evidence": ["evidence/T-001/trace.zip", "evidence/T-001/failure.png"]
     }
   ],
+  "warnings": [],
   "defects": [
     {
       "id": "BUG-001",
-      "severity": "P0",
+      "severity": "high",
+      "priority": "P0",
       "title": "提交订单后停留在结算页",
       "repro": ["打开 /checkout", "点击提交订单"],
       "expected": "显示订单提交成功",
@@ -137,9 +141,9 @@ trace、截图、日志、HTTP 响应、repro 命令
   "coverage": {
     "journeys": 5,
     "journeysTotal": 5,
-    "changedAreas": 0.82,
+    "changedAreas": null,
     "apis": 0.75,
-    "flakyRate": 0.02
+    "flakyRate": null
   },
   "confidence": "medium",
   "recommendation": "block",
@@ -155,6 +159,6 @@ trace、截图、日志、HTTP 响应、repro 命令
 
 - 先给结论，再给证据。读者不应该翻到最后才知道能不能发。
 - 缺陷标题写“用户看到什么”，不要写“某函数返回 null”。
-- 每个失败都区分：产品 bug / 测试问题 / 环境问题 / flaky。
+- 每个失败都区分：产品 bug / 测试问题 / 环境问题；flaky 需要多轮运行，v0.1 只标注“未测量”。
 - 未覆盖的风险要主动写，不要等别人问。
 - 低置信度不是失败，隐瞒低置信度才是。

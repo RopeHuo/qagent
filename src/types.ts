@@ -1,6 +1,7 @@
 export type Priority = 'P0' | 'P1' | 'P2' | 'P3'
 export type TestStatus = 'pass' | 'fail' | 'unverified'
-export type FailureType = 'product_bug' | 'test_issue' | 'environment_issue' | 'flaky'
+export type FailureType = 'product_bug' | 'test_issue' | 'environment_issue'
+export type Severity = 'high' | 'medium' | 'low'
 export type Recommendation = 'ship' | 'ship_with_risk' | 'block' | 'needs_human'
 export type Confidence = 'high' | 'medium' | 'low'
 
@@ -76,6 +77,7 @@ export interface TestResult {
   consoleErrors: string[]
   pageErrors: string[]
   failedRequests: string[]
+  httpErrors: string[]
 }
 
 export interface RunResult {
@@ -84,4 +86,59 @@ export interface RunResult {
   durationMs: number
   baseUrl: string
   tests: TestResult[]
+}
+
+export interface Defect {
+  id: string
+  severity: Severity
+  priority: Priority
+  title: string
+  repro: string[]
+  expected: string
+  actual: string
+  suspectedArea: string
+  failureType: FailureType
+  evidence: string[]
+}
+
+export interface ReportWarning {
+  id: string
+  contract: string
+  messages: string[]
+}
+
+export interface QualityReport {
+  schemaVersion: string
+  release: {
+    name: string
+    baseUrl: string
+    startedAt: string
+    durationMs: number
+  }
+  scope: {
+    tests: number
+    journeys: string[]
+  }
+  riskMap: Risk[]
+  testPlan: Array<{
+    id: string
+    type: 'ui'
+    priority: Priority
+    contract: string
+    journey: string
+  }>
+  results: TestResult[]
+  defects: Defect[]
+  warnings: ReportWarning[]
+  coverage: {
+    journeys: number
+    journeysTotal: number
+    changedAreas: number | null
+    apis: number | null
+    flakyRate: number | null
+  }
+  confidence: Confidence
+  recommendation: Recommendation
+  knownGaps: string[]
+  evidence: string[]
 }

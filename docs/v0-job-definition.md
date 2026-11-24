@@ -6,7 +6,7 @@ QAgent v0 是一个只负责一个 release 的 AI QA 工程师：它独立制定
 
 - 产品名：QAgent
 - 岗位名：Release QA Owner
-- CLI：`qagent`
+- 入口：`qagent`（无参数 TUI）/ `qagent run` / `qagent report`
 
 ## 2. 岗位定义
 
@@ -16,7 +16,7 @@ QAgent v0 是一个只负责一个 release 的 AI QA 工程师：它独立制定
 | 使命 | 对一个 release 的质量结论负责，而不是对测试用例数量负责 |
 | 范围 | 1 个 Web 产品、1 个 release、5 条核心旅程、preview/staging 环境 |
 | 输入 | release candidate、环境 URL、变更/需求、Quality Graph、预算 |
-| 输出 | `quality-report.md`、`quality-report.json`、`evidence/`、`repro.sh`、go/no-go 建议 |
+| 输出 | `quality-report.md`、`quality-report.html`、`quality-report.json`、`evidence/`、`repro.sh`、go/no-go 建议 |
 | 权限 | 制定计划、执行、报 bug、建议 block、要求人工介入 |
 | 不拥有 | 自动合并、自动发布、最终业务签字 |
 | 成功标准 | 报告能直接开 release meeting，不需要 QA 在场补充 |

@@ -1,4 +1,4 @@
-import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { mkdir, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import {
   chromium,
@@ -6,9 +6,9 @@ import {
   type Locator,
   type Page,
 } from 'playwright-core'
+import { loadPlan } from './plan'
 import type {
   FailureType,
-  Plan,
   RunResult,
   Step,
   Target,
@@ -76,21 +76,36 @@ async function runStep(page: Page, baseUrl: string, step: Step): Promise<void> {
     case 'wait':
       await page.waitForTimeout(step.ms)
       break
+    default: {
+      const exhaustive: never = step
+      throw new Error(`Unsupported step: ${JSON.stringify(exhaustive)}`)
+    }
   }
+}
+
+function isAssertion(step: Step | undefined): boolean {
+  return step?.action === 'expectVisible'
+    || step?.action === 'expectHidden'
+    || step?.action === 'expectText'
+    || step?.action === 'expectUrl'
+    || step?.action === 'expectEval'
 }
 
 function classifyFailure(
   error: Error,
+  failedStep: Step | undefined,
   pageErrors: string[],
   failedRequests: string[],
+  httpErrors: string[],
 ): FailureType {
   const message = `${error.name}: ${error.message}`
   if (/ECONNREFUSED|ERR_CONNECTION|net::ERR|goto.*Timeout/i.test(message)) {
     return 'environment_issue'
   }
   if (pageErrors.length > 0) return 'product_bug'
+  if (httpErrors.some((line) => /^5\d\d /.test(line))) return 'product_bug'
   if (failedRequests.length > 0) return 'environment_issue'
-  if (/Timeout|waiting for|locator/i.test(message)) return 'product_bug'
+  if (isAssertion(failedStep)) return 'product_bug'
   return 'test_issue'
 }
 
@@ -107,6 +122,7 @@ async function runTest(
   const consoleErrors: string[] = []
   const pageErrors: string[] = []
   const failedRequests: string[] = []
+  const httpErrors: string[] = []
 
   const context = await browser.newContext({ viewport: { width: 1_280, height: 800 } })
   await context.tracing.start({ screenshots: true, snapshots: true })
@@ -121,15 +137,33 @@ async function runTest(
       `${request.method()} ${request.url()} ${request.failure()?.errorText ?? ''}`.trim(),
     )
   })
+  page.on('response', (response) => {
+    const type = response.request().resourceType()
+    if ((type === 'xhr' || type === 'fetch') && response.status() >= 400) {
+      httpErrors.push(
+        `${response.status()} ${response.request().method()} ${response.url()}`,
+      )
+    }
+  })
 
   let error: Error | undefined
+  let failedStep: Step | undefined
   try {
     for (const step of test.steps) {
+      failedStep = step
       await runStep(page, baseUrl, step)
     }
   } catch (caught) {
     error = caught instanceof Error ? caught : new Error(String(caught))
   }
+
+  // Let late console/response events land before deciding pass/fail.
+  await page.waitForLoadState('networkidle', { timeout: 1_500 }).catch(() => undefined)
+
+  const serverFailure = httpErrors.find((line) => /^5\d\d /.test(line))
+  const failure = error
+    ?? (pageErrors[0] ? new Error(`页面未捕获异常: ${pageErrors[0]}`) : undefined)
+    ?? (serverFailure ? new Error(`接口错误: ${serverFailure}`) : undefined)
 
   let pageText = ''
   try {
@@ -137,13 +171,21 @@ async function runTest(
   } catch {
     // Page text is best-effort.
   }
-  const pageTextPath = path.join(evidenceDir, 'page.txt')
-  await writeFile(pageTextPath, `${pageText}\n`)
 
-  const screenshotName = error ? 'failure.png' : 'final.png'
+  const evidence: string[] = []
+  const pageTextPath = path.join(evidenceDir, 'page.txt')
+  try {
+    await writeFile(pageTextPath, `${pageText}\n`)
+    evidence.push(path.relative(outDir, pageTextPath))
+  } catch {
+    // Evidence capture is best-effort.
+  }
+
+  const screenshotName = failure ? 'failure.png' : 'final.png'
   const screenshotPath = path.join(evidenceDir, screenshotName)
   try {
     await page.screenshot({ path: screenshotPath, fullPage: true })
+    evidence.push(path.relative(outDir, screenshotPath))
   } catch {
     // Evidence capture is best-effort.
   }
@@ -151,6 +193,7 @@ async function runTest(
   const tracePath = path.join(evidenceDir, 'trace.zip')
   try {
     await context.tracing.stop({ path: tracePath })
+    evidence.push(path.relative(outDir, tracePath))
   } catch {
     // Evidence capture is best-effort.
   }
@@ -160,44 +203,48 @@ async function runTest(
     ...consoleErrors.map((line) => `[console.error] ${line}`),
     ...pageErrors.map((line) => `[pageerror] ${line}`),
     ...failedRequests.map((line) => `[requestfailed] ${line}`),
+    ...httpErrors.map((line) => `[http] ${line}`),
   ]
-  await writeFile(logPath, `${logLines.join('\n')}\n`)
+  try {
+    await writeFile(logPath, `${logLines.join('\n')}\n`)
+    evidence.push(path.relative(outDir, logPath))
+  } catch {
+    // Evidence capture is best-effort.
+  }
 
-  await context.close()
-
-  const evidence = [
-    path.relative(outDir, screenshotPath),
-    path.relative(outDir, tracePath),
-    path.relative(outDir, logPath),
-    path.relative(outDir, pageTextPath),
-  ]
+  await context.close().catch(() => undefined)
 
   return {
     id: test.id,
     journey: test.journey,
     priority: test.priority,
     contract: test.contract,
-    status: error ? 'fail' : 'pass',
+    status: failure ? 'fail' : 'pass',
     durationMs: Date.now() - started,
-    error: error?.message,
+    error: failure?.message,
     pageText,
-    failureType: error ? classifyFailure(error, pageErrors, failedRequests) : undefined,
+    failureType: failure
+      ? classifyFailure(failure, failedStep, pageErrors, failedRequests, httpErrors)
+      : undefined,
     evidence,
     consoleErrors,
     pageErrors,
     failedRequests,
+    httpErrors,
   }
 }
 
 export async function runPlan(planPath: string, outDir: string): Promise<RunResult> {
-  const plan = JSON.parse(await readFile(planPath, 'utf8')) as Plan
+  const plan = await loadPlan(planPath)
   const started = Date.now()
   const startedAt = new Date(started).toISOString()
 
   await mkdir(outDir, { recursive: true })
   await writeFile(path.join(outDir, 'plan.json'), JSON.stringify(plan, null, 2))
 
-  const browser = await chromium.launch({ channel: 'chrome', headless: true })
+  const browser: Browser = await chromium.launch({ channel: 'chrome', headless: true }).catch((error: unknown) => {
+    throw new Error(`无法启动本机 Chrome（请确认已安装 Google Chrome）：${error instanceof Error ? error.message : String(error)}`)
+  })
   const results: TestResult[] = []
 
   try {
@@ -205,7 +252,7 @@ export async function runPlan(planPath: string, outDir: string): Promise<RunResu
       results.push(await runTest(browser, plan.release.baseUrl, outDir, test))
     }
   } finally {
-    await browser.close()
+    await browser.close().catch(() => undefined)
   }
 
   const run: RunResult = {

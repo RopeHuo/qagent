@@ -1,9 +1,9 @@
 #!/bin/sh
-# QAgent installer (macOS)
+# QAgent installer (macOS Apple Silicon)
 #
 #   curl -fsSL https://ropehuo.github.io/qagent/install.sh | sh
 #
-# 目前仅支持 macOS。可用环境变量：
+# 可用环境变量：
 #   QAGENT_BASE_URL  下载地址，默认 https://ropehuo.github.io/qagent/download
 #   QAGENT_HOME      安装目录，默认 ~/.local/share/qagent
 #   QAGENT_BIN_DIR   可执行文件目录，默认 ~/.local/bin
@@ -12,6 +12,7 @@ set -eu
 BASE_URL="${QAGENT_BASE_URL:-https://ropehuo.github.io/qagent/download}"
 INSTALL_DIR="${QAGENT_HOME:-$HOME/.local/share/qagent}"
 BIN_DIR="${QAGENT_BIN_DIR:-$HOME/.local/bin}"
+ASSET="qagent-darwin-arm64"
 
 say() { printf '%s\n' "$*"; }
 fail() {
@@ -20,10 +21,7 @@ fail() {
 }
 
 [ "$(uname -s)" = "Darwin" ] || fail "目前仅支持 macOS（检测到 $(uname -s)）"
-
-command -v node >/dev/null 2>&1 || fail "需要 Node.js 22 或更高版本（找不到 node）"
-node -e 'process.exit(Number(process.versions.node.split(".")[0]) >= 22 ? 0 : 1)' ||
-  fail "需要 Node.js 22 或更高版本（当前 $(node -v)）"
+[ "$(uname -m)" = "arm64" ] || fail "目前只提供 Apple Silicon 构建（检测到 $(uname -m)）"
 
 fetch() {
   command -v curl >/dev/null 2>&1 || fail "需要 curl"
@@ -32,26 +30,21 @@ fetch() {
 
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
-mkdir -p "$TMP/lib"
 
 say "下载 QAgent"
 say "  $BASE_URL"
-fetch "$BASE_URL/lib/qagent.cjs" "$TMP/lib/qagent.cjs"
-fetch "$BASE_URL/browsers.json" "$TMP/browsers.json"
-fetch "$BASE_URL/package.json" "$TMP/package.json"
+fetch "$BASE_URL/$ASSET" "$TMP/$ASSET"
 fetch "$BASE_URL/SHA256SUMS" "$TMP/SHA256SUMS"
 
-# macOS 自带 shasum；SHA256SUMS 由 build-bundle 生成
-(cd "$TMP" && shasum -a 256 -c SHA256SUMS >/dev/null 2>&1) || fail "下载内容校验失败"
+grep -F "  $ASSET" "$TMP/SHA256SUMS" > "$TMP/expected" || fail "SHA256SUMS 中没有 $ASSET"
+(cd "$TMP" && shasum -a 256 -c expected >/dev/null 2>&1) || fail "下载内容校验失败"
 
-mkdir -p "$INSTALL_DIR/lib" "$BIN_DIR"
-cp "$TMP/lib/qagent.cjs" "$INSTALL_DIR/lib/qagent.cjs"
-cp "$TMP/browsers.json" "$INSTALL_DIR/browsers.json"
-cp "$TMP/package.json" "$INSTALL_DIR/package.json"
-chmod +x "$INSTALL_DIR/lib/qagent.cjs"
-ln -sf "$INSTALL_DIR/lib/qagent.cjs" "$BIN_DIR/qagent"
+mkdir -p "$INSTALL_DIR" "$BIN_DIR"
+cp "$TMP/$ASSET" "$INSTALL_DIR/qagent"
+chmod +x "$INSTALL_DIR/qagent"
+ln -sf "$INSTALL_DIR/qagent" "$BIN_DIR/qagent"
 
-VERSION="$(node -p "require('$INSTALL_DIR/package.json').version")"
+VERSION="$("$INSTALL_DIR/qagent" --version)"
 say ""
 say "已安装 qagent $VERSION → $BIN_DIR/qagent"
 
@@ -65,4 +58,4 @@ case ":$PATH:" in
 esac
 
 say ""
-say "下一步：qagent --help"
+say "下一步：qagent"

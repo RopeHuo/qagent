@@ -22,14 +22,14 @@ QAgent 的目标是**完全取代 QA 工程师**，不是辅助 QA，也不是�
 
 ## 2. 产品形态
 
-**已定（2026-11）：本地 CLI。**
+**已定（2026-11）：本地 CLI + TUI。**
 
 QAgent 是一个本地优先的 AI QA Agent：以 release 为单位工作，靠一份持久的 Quality Graph 记住产品，交付可发布的质量结论。
 
 | 维度 | 形态 |
 |---|---|
-| 入口 | `qagent` CLI：`plan` / `run` / `report` |
-| 运行位置 | 本地 macOS（v0）；之后是 CI 的 Linux |
+| 入口 | `qagent` 无参数打开 TUI；`run` / `report` 子命令；`plan` 在 v0.1 落地 |
+| 运行位置 | 本地 macOS Apple Silicon（v0）；之后是 CI 的 Linux |
 | 记忆 | `.qagent/`：graph 可提交，runs 与 evidence 不提交 |
 | 判断 | BYOK 模型，只发送必要上下文 |
 | 交付物 | `quality-report.md` + 单文件 `quality-report.html` + `results.json` |
@@ -186,12 +186,12 @@ v0 先做回归；探索是 v0.3 的重点；对照放后。
 
 ### J-4 双维度分级
 
-缺陷必须同时打两个标签，互不绑定：
+缺陷必须同时打两个标签：
 
-- `severity`：错误有多低级（low/medium/high），用于复盘
-- `priority`：多急着修（high/medium/low），看影响面和位置
+- `priority`：`P0`–`P3`，来自计划，决定发布紧急度
+- `severity`：`high` / `medium` / `low`，由失败类型和证据决定，用于复盘
 
-核心流程上的错别字是 `severity=low, priority=high`。
+v0.1 的 severity 规则：环境/测试问题是 `low`；产品 bug 按优先级和页面错误取 `high` / `medium`。完整的 severity rubric 在 v0.2 triage 补；不要用 `priority` 改名冒充 `severity`。
 
 ### J-5 搜索/筛选逐条件覆盖
 
