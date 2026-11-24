@@ -50,6 +50,7 @@ pnpm build:bundle
 
 ## 文档
 
+- [质量工程蓝图](docs/qa-blueprint.md)
 - [v0 岗位定义](docs/v0-job-definition.md)
 - [质量报告规范](docs/quality-report-spec.md)
 - [1 周 Spike 计划](docs/spike-plan.md)
